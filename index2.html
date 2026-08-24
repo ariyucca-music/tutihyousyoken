@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>特別支援教育 通知表 指導目標・所見文例作成ツール</title>
+    <!-- Tailwind CSS for modern responsive visual styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons for visual and accessible non-color indicator support -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'メイリオ', meiryo, sans-serif;
+            background-color: #f4f6f9;
+        }
+        /* Accessibility high-visibility focus indicator */
+        :focus-visible {
+            outline: 3px solid #2563eb;
+            outline-offset: 2px;
+        }
+        /* Custom touch targets optimization */
+        .touch-btn {
+            min-height: 48px;
+            min-width: 48px;
+        }
+        /* Smooth transition for theme and content blocks */
+        .tab-active {
+            border-bottom: 4px solid #2563eb;
+            background-color: #eff6ff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="text-gray-800 flex flex-col min-h-screen">
+
+    <!-- Header Area -->
+    <header class="bg-indigo-700 text-white shadow-md p-4 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-indigo-700 p-2.5 rounded-lg text-xl font-bold flex items-center justify-center w-10 h-10 shadow">
+                    <i class="fa-solid font-bold fa-book-bookmark"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide">特別支援通知表 所見・目標作成支援ツール</h1>
+                    <p class="text-xs sm:text-sm text-indigo-100">※個人情報は入力せず、プレースホルダー（〇〇さん等）のまま作成・コピーできます</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <!-- Text size toggle for accessibility -->
+                <button id="btn-font-toggle" onclick="toggleFontSize()" class="touch-btn bg-indigo-800 hover:bg-indigo-600 px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 border border-indigo-400 transition">
+                    <i class="fa-solid fa-text-height"></i>
+                    <span>文字サイズ: 標準</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Panel: Subject & Term Selector + Sentence Picker -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+            
+            <!-- Term & Student Placeholder Selector -->
+            <div class="bg-white rounded-xl shadow-sm p-4 border border-gray-200">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <!-- Term Selector -->
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-sm text-gray-700 flex items-center gap-1">
+                            <i class="fa-regular fa-calendar-check text-indigo-600"></i> 時期:
+                        </span>
+                        <div class="inline-flex rounded-lg border border-gray-300 p-1 bg-gray-50">
+                            <button id="term-1" onclick="setTerm('前期')" class="touch-btn px-4 py-1.5 rounded-md text-sm font-bold transition bg-indigo-600 text-white shadow-sm">
+                                <i class="fa-solid fa-sun mr-1"></i> 前期 (9月)
+                            </button>
+                            <button id="term-2" onclick="setTerm('後期')" class="touch-btn px-4 py-1.5 rounded-md text-sm font-bold text-gray-600 hover:bg-gray-200 transition">
+                                <i class="fa-solid fa-snowflake mr-1"></i> 後期 (3月)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Placeholder Name Selector -->
+                    <div class="flex items-center gap-2">
+                        <label for="name-placeholder" class="font-bold text-sm text-gray-700 flex items-center gap-1">
+                            <i class="fa-solid fa-user-tag text-indigo-600"></i> 呼称:
+                        </label>
+                        <select id="name-placeholder" onchange="updatePlaceholderName()" class="touch-btn bg-gray-50 border border-gray-300 text-gray-800 text-sm rounded-lg p-2 font-medium focus:ring-2 focus:ring-indigo-500">
+                            <option value="〇〇さん">〇〇さん</option>
+                            <option value="〇〇くん">〇〇くん</option>
+                            <option value="〇〇児童">〇〇児童</option>
+                            <option value="本児">本児</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject Navigation Tabs (8 Subjects) -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="p-3 bg-gray-50 border-b border-gray-200">
+                    <h2 class="font-bold text-gray-700 flex items-center gap-2 text-base">
+                        <i class="fa-solid fa-list-check text-indigo-600"></i> 教科・領域の選択
+                    </h2>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-2 bg-gray-100" id="subject-tabs-container">
+                    <!-- Subject Tabs generated dynamically -->
+                </div>
+            </div>
+
+            <!-- Target & Sentence Bank Selection Section -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex flex-col gap-4">
+                
+                <div class="flex flex-wrap justify-between items-center pb-2 border-b border-gray-200">
+                    <div class="flex items-center gap-2">
+                        <span id="current-subject-badge" class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full font-bold text-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-book"></i> 国語
+                        </span>
+                        <span id="current-term-badge" class="px-2.5 py-0.5 bg-amber-100 text-amber-800 rounded-md font-semibold text-xs">
+                            前期
+                        </span>
+                    </div>
+
+                    <!-- Difficulty/Level Filter -->
+                    <div class="flex items-center gap-2 mt-2 sm:mt-0">
+                        <span class="text-xs font-bold text-gray-500">段階・段階目安:</span>
+                        <select id="level-filter" onchange="renderSentenceBank()" class="text-xs bg-gray-50 border border-gray-300 rounded-lg p-1.5 font-medium">
+                            <option value="all">すべて表示</option>
+                            <option value="1">段階 I (基礎・受容)</option>
+                            <option value="2">段階 II (定着・能動)</option>
+                            <option value="3">段階 III (発展・自律)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Guidance Goal Suggestions -->
+                <div>
+                    <h3 class="font-bold text-sm text-gray-700 mb-2 flex items-center justify-between">
+                        <span><i class="fa-solid fa-bullseye text-red-500 mr-1"></i> 【指導目標の候補】 (クリックで設定)</span>
+                    </h3>
+                    <div id="goals-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        <!-- Guidance targets dynamically populated -->
+                    </div>
+                </div>
+
+                <!-- Assessment Sentence Suggestions -->
+                <div>
+                    <h3 class="font-bold text-sm text-gray-700 mb-2 flex items-center justify-between">
+                        <span><i class="fa-solid fa-comment-dots text-emerald-600 mr-1"></i> 【所見・学習の様子の文例】 (クリックで追記)</span>
+                    </h3>
+                    <div id="remarks-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        <!-- Sentence suggestions dynamically populated -->
+                    </div>
+                </div>
+
+                <!-- Custom User Sentence Input Trigger -->
+                <div class="pt-2 border-t border-gray-100 flex justify-end">
+                    <button onclick="openCustomModal()" class="touch-btn text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition">
+                        <i class="fa-solid fa-plus-circle"></i> この教科にマイ文例を追加する
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Panel: Editor, Customization & Copy Panel -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+            
+            <div class="bg-white rounded-xl shadow-md border-2 border-indigo-200 p-4 flex flex-col gap-4 sticky top-20">
+                <div class="flex items-center justify-between border-b border-gray-200 pb-3">
+                    <h2 class="font-bold text-gray-800 text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-indigo-600"></i> 通知表 作成ワークスペース
+                    </h2>
+                    <button onclick="clearWorkspace()" class="text-xs text-gray-500 hover:text-red-600 flex items-center gap-1 px-2 py-1 rounded border border-gray-200 hover:border-red-200 transition">
+                        <i class="fa-solid fa-trash-can"></i> クリア
+                    </button>
+                </div>
+
+                <!-- Goal Editor -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="editor-goal" class="text-xs font-bold text-gray-700 flex items-center gap-1">
+                            <i class="fa-solid fa-bullseye text-red-500"></i> 指導目標
+                        </label>
+                        <span id="goal-char-count" class="text-xs text-gray-400">0文字</span>
+                    </div>
+                    <textarea id="editor-goal" rows="2" oninput="updateCharCount()" placeholder="左のリストから目標を選択するか、直接入力してください。" class="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y bg-slate-50"></textarea>
+                    <div class="flex justify-end mt-1">
+                        <button onclick="copyText('editor-goal', '指導目標')" class="touch-btn px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold border border-indigo-200 flex items-center gap-1 transition">
+                            <i class="fa-regular fa-copy"></i> 目標のみコピー
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remark Editor -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="editor-remark" class="text-xs font-bold text-gray-700 flex items-center gap-1">
+                            <i class="fa-solid fa-comment-dots text-emerald-600"></i> 指導の様子・所見
+                        </label>
+                        <span id="remark-char-count" class="text-xs text-gray-400">0文字</span>
+                    </div>
+                    <textarea id="editor-remark" rows="8" oninput="updateCharCount()" placeholder="左の文例をクリックするとここに文章が追加されます。自由に変形・追記が可能です。" class="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y bg-slate-50 line-height-relaxed"></textarea>
+                    <div class="flex justify-end mt-1">
+                        <button onclick="copyText('editor-remark', '所見文')" class="touch-btn px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold border border-emerald-200 flex items-center gap-1 transition">
+                            <i class="fa-regular fa-copy"></i> 所見のみコピー
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="pt-3 border-t border-gray-200 flex flex-col gap-2">
+                    <button onclick="copyBoth()" class="touch-btn w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 text-base">
+                        <i class="fa-solid fa-copy text-lg"></i>
+                        <span>【目標】と【所見】をまとめてコピー</span>
+                    </button>
+                    
+                    <p class="text-xs text-gray-500 text-center mt-1">
+                        <i class="fa-solid fa-shield-halved text-emerald-600"></i> クリップボードにコピー後、校務システムへ貼り付けできます
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 z-50 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-xl"></i>
+        <span id="toast-message" class="font-bold text-sm">コピーしました！</span>
+    </div>
+
+    <!-- Custom Sentence Modal Window -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl flex flex-col gap-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2">
+                    <i class="fa-solid fa-folder-plus text-indigo-600"></i> マイ文例の追加
+                </h3>
+                <button onclick="closeCustomModal()" class="text-gray-400 hover:text-gray-600 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <p class="text-xs text-gray-600">
+                現在選択中の教科（<span id="modal-subject-name" class="font-bold text-indigo-600">国語</span>）に自校オリジナルの文例を追加保存します。（ブラウザに保存されます）
+            </p>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">文例の種類</label>
+                <select id="modal-type" class="w-full p-2 border rounded-lg text-sm">
+                    <option value="goal">指導目標</option>
+                    <option value="remark">指導の様子・所見</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">対象時期</label>
+                <select id="modal-term" class="w-full p-2 border rounded-lg text-sm">
+                    <option value="all">前期・後期共通</option>
+                    <option value="前期">前期のみ</option>
+                    <option value="後期">後期のみ</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">文例テキスト（※〇〇さん を含むことができます）</label>
+                <textarea id="modal-text" rows="4" class="w-full p-2 border rounded-lg text-sm" placeholder="例: 〇〇さん自身のペースで落ち着いて課題に取り組むことができました。"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeCustomModal()" class="touch-btn px-4 py-2 bg-gray-200 text-gray-700 font-bold text-xs rounded-lg hover:bg-gray-300">
+                    キャンセル
+                </button>
+                <button onclick="saveCustomSentence()" class="touch-btn px-4 py-2 bg-indigo-600 text-white font-bold text-xs rounded-lg hover:bg-indigo-700">
+                    保存する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Special Education Report Card Generator Logic
+         * Comprehensive sentence database for 8 key special education subjects.
+         */
+
+        // State Management
+        let currentSubject = 'kokugo';
+        let currentTerm = '前期';
+        let namePlaceholder = '〇〇さん';
+        let isLargeFont = false;
+
+        // Subject Definitions with Accessibility Icons and Colors
+        const subjects = [
+            { id: 'kokugo', name: '国語', icon: 'fa-book-open', color: 'bg-red-500' },
+            { id: 'math', name: '数学', icon: 'fa-calculator', color: 'bg-blue-500' },
+            { id: 'seitan', name: '生活単元', icon: 'fa-seedling', color: 'bg-emerald-500' },
+            { id: 'music', name: '音楽', icon: 'fa-music', color: 'bg-purple-500' },
+            { id: 'hotai', name: '保体', icon: 'fa-child-reaching', color: 'bg-amber-500' },
+            { id: 'bijutsu', name: '美術', icon: 'fa-palette', color: 'bg-pink-500' },
+            { id: 'jiritsu', name: '自立活動', icon: 'fa-compass', color: 'bg-teal-500' },
+            { id: 'tokkatsu', name: '特別活動', icon: 'fa-users', color: 'bg-indigo-500' }
+        ];
+
+        // Core Sentence Database categorized by Subject, Term, and Level
+        const sentenceDatabase = {
+            kokugo: {
+                goals: [
+                    { level: 1, term: 'all', text: '相手の言葉やあいさつに気づき、心地よく応じることができる。' },
+                    { level: 1, term: '前期', text: '絵本や写真カードに興味を持ち、指さしや発語で気持ちを伝える。' },
+                    { level: 2, term: 'all', text: '身近な単語や平仮名を読み、言葉の意味を理解して使う。' },
+                    { level: 2, term: '後期', text: '自分の経験したことや伝えたいことを短文で表現する。' },
+                    { level: 3, term: 'all', text: '相手の話を最後まで聞き、質問に対して適切に自分の考えを述べる。' }
+                ],
+                remarks: [
+                    { level: 1, term: '前期', text: '朝の会や帰りの会では、教員の呼びかけに対して笑顔で頷いたり「はい」と返事をしたりすることが増えてきました。' },
+                    { level: 1, term: '後期', text: '好きな絵本を読んでもらうと、知っている動物の絵を指さして「ワンワン」などと嬉しそうに音を発して表現しています。' },
+                    { level: 2, term: '前期', text: '平仮名のカードマッチング学習において、自分の名前の文字を正しく識別して選ぶことができるようになりました。' },
+                    { level: 2, term: '後期', text: '絵日記の作成では、絵を見ながら「たのしかった」など３語文程度の文章を丁寧に書き進めることができました。' },
+                    { level: 3, term: 'all', text: 'グループ発表の場では、友達の発言を静かに聞き、「〇〇さんの意見が良いと思います」と自分の思いを言葉にして伝えられました。' }
+                ]
+            },
+            math: {
+                goals: [
+                    { level: 1, term: 'all', text: '物の大きさや形状、色の違いに気づき、分類することができる。' },
+                    { level: 1, term: '前期', text: '1から5までの数を具体物を使って正しく数える。' },
+                    { level: 2, term: 'all', text: '10までの数の概念を理解し、簡単な足し算やひき算の感覚を掴む。' },
+                    { level: 2, term: '後期', text: '時計の文字盤を見て、正時（〇時）の時刻を理解する。' },
+                    { level: 3, term: 'all', text: '買い物学習で金銭（コイン）の種類を理解し、必要額を支払う。' }
+                ],
+                remarks: [
+                    { level: 1, term: '前期', text: 'ブロックのお片付けの際、「赤いブロック」「丸い形」など教員の指示に合わせて正確に仕分けることができました。' },
+                    { level: 1, term: '後期', text: 'お皿にお菓子を分ける学習で、「1、2、3」と声を出しながら指差しをして数を数える姿が見られます。' },
+                    { level: 2, term: '前期', text: '10までの足し算プリントにおいて、おはじき等の具体物を使用しながら意欲的に正解を導き出すことができました。' },
+                    { level: 2, term: '後期', text: '日課表の「10時」などの表示を見て、「時計が10時になったから準備をしよう」と時間を意識して行動できました。' },
+                    { level: 3, term: 'all', text: '模擬店舗での買い物学習では、100円玉と10円玉を組み合わせて指定された合計金額を正しく支払うことができました。' }
+                ]
+            },
+            seitan: {
+                goals: [
+                    { level: 1, term: 'all', text: '身の回りの持ち物の整理整頓や、着替えの手順に沿って行動する。' },
+                    { level: 1, term: '前期', text: '手洗いやうがいの習慣を身につけ、清潔に保つ。' },
+                    { level: 2, term: 'all', text: '野菜の栽培や調理実習を通して、道具の安全な扱い方を学ぶ。' },
+                    { level: 2, term: '後期', text: '学校周辺の校外学習で、交通ルールを守って安全に歩行する。' },
+                    { level: 3, term: 'all', text: '役割分担を理解し、友達と協力して準備や後片付けを行う。' }
+                ],
+                remarks: [
+                    { level: 1, term: '前期', text: '登校後の準備において、自分のロッカーにリュックサックや帽子を順番通りに正しく収納できるようになりました。' },
+                    { level: 1, term: '後期', text: '食前食後の手洗いでは、石けんを泡立てて手のひらや指の間までしっかり洗い、ハンカチで拭く習慣が定着しています。' },
+                    { level: 2, term: '前期', text: '夏野菜の栽培活動では、毎朝忘れずに水やりを行い、成長の変化を楽しそうにお観察日記へ記録できました。' },
+                    { level: 2, term: '後期', text: '調理実習では、ピーラーの持ち方に注意しながら、リンゴの皮むきを最後まで集中して安全に行うことができました。' },
+                    { level: 3, term: 'all', text: 'お楽しみ会の準備では、友達と「看板を持ってね」「飾りを貼るよ」と声を掛け合いながら積極的に協力できました。' }
+                ]
+            },
+            music: {
+                goals: [
+                    { level: 1, term: 'all', text: '音楽に合わせて身体をゆすったり、手拍子を打ったりして楽しむ。' },
+                    { level: 1, term: '前期', text: '打楽器（鈴やタンバリン）に触れ、音が出ることに関心を持つ。' },
+                    { level: 2, term: 'all', text: '曲のリズムや速度の変化を感じ取り、演奏や歌唱に反映させる。' },
+                    { level: 2, term: '後期', text: '合奏において、自分の担当する楽器の合図に合わせて音を鳴らす。' },
+                    { level: 3, term: 'all', text: '曲の雰囲気を読み取り、感情を込めて歌ったり鍵盤ハーモニカ等を演奏する。' }
+                ],
+                remarks: [
+                    { level: 1, term: '前期', text: 'アップテンポな曲が流れると、ニコニコと笑顔を見せながら全身で身体を揺らして楽しそうにリズムをとっていました。' },
+                    { level: 1, term: '後期', text: 'タンバリンの奏法を学び、教員の「トントン、パッ」という手本に合わせてタイミングよく鳴らすことができました。' },
+                    { level: 2, term: '前期', text: '季節の歌の歌唱では、大きな口を開けて音程を意識しながら元気に歌声を響かせることができています。' },
+                    { level: 2, term: '後期', text: '合奏「〇〇」では、自分の打楽器パートの出番をしっかり集中して待ち、拍に合わせて正しく打球を鳴らせました。' },
+                    { level: 3, term: 'all', text: 'キーボードでの合奏練習で、楽譜の音名を見ながら指使いに気を付けて旋律を正確に弾きこなすことができました。' }
+                ]
+            },
+            hotai: {
+                goals: [
+                    { level: 1, term: 'all', text: '身体を動かす楽しさを味わい、指示に合わせて体操や移動を行う。' },
+                    { level: 1, term: '前期', text: '遊具やマット運動を通して、平衡感覚や柔軟性を養う。' },
+                    { level: 2, term: 'all', text: 'ボール投げや走り運動など、基本動作の精度を高める。' },
+                    { level: 2, term: '後期', text: 'ルールのある集団ゲーム（鬼ごっこやドッジボール等）に親しむ。' },
+                    { level: 3, term: 'all', text: '自分の体の状態を把握し、安全に気をつけながら全力を出す。' }
+                ],
+                remarks: [
+                    { level: 1, term: '前期', text: 'ラジオ体操の場面では、教員のお手本をしっかり見つめ、腕を大きく伸ばす動作を模倣して体を動かしています。' },
+                    { level: 1, term: '後期', text: 'マット運動では、体を丸めて前転する動きに挑戦し、教員の軽いサポートのもとでスムーズに回転できました。' },
+                    { level: 2, term: '前期', text: 'ボール運動において、目標の的に向かって両手でしっかりボールを押し出し、遠くまで投げることができました。' },
+                    { level: 2, term: '後期', text: '折り返しリレーでは、「バトンを渡したら後ろに並ぶ」というルールを守り、チームのために一生懸命走りました。' },
+                    { level: 3, term: 'all', text: '準備運動から整理運動まで自発的にリードし、体調に合わせて水分補給を行いながら安全に運動に励みました。' }
+                ]
+            },
+            bijutsu: {
+                goals: [
+                    { level: 1, term: 'all', text: 'いろいろな素材（粘土、絵の具、紙）の感触を楽しみながら触れる。' },
+                    { level: 1, term: '前期', text: 'ハサミやのりなどの道具を安全に使用して工作をする。' },
+                    { level: 2, term: 'all', text: '好きな色や形を選び、表現したいテーマを持って作品を作る。' },
+                    { level: 2, term: '後期', text: '友達の作品を鑑賞し、良いところや面白いところに気づく。' },
+                    { level: 3, term: 'all', text: '構想を立て、工夫を凝らして立体制作用具や絵画作品を仕上げる。' }
+                ],
+                remarks: [
+                    { level: 1, term: '前期', text: '粘土遊びの活動では、捏ねたり伸ばしたりする感触を心地よく感じながら、丸や細長い形を意欲的に作っていました。' },
+                    { level: 1, term: '後期', text: 'ハサミを使った作業では、紙を左手でしっかり支え、直線に沿って丁寧に切り進めることができるようになりました。' },
+                    { level: 2, term: '前期', text: '絵の具を用いた表現では、自分で好きな原色を何色も混ぜ合わせ、工夫したオリジナルの色を作って大きく描きました。' },
+                    { level: 2, term: '後期', text: '季節の飾り作りでは、完成後に友達の作品を見て「きれいにできたね」と互いに称え合う温かい姿勢が見られました。' },
+                    { level: 3, term: 'all', text: '工作「〇〇」の制作では、ダンボールの組み立て方を工夫し、補強しながら頑丈で魅力的な立体作品を完成させました。' }
+                ]
+            },
+            jiritsu: {
+                goals: [
+                    { level: 1, term: 'all', text: '自身の気持ちや体の調子を、言葉やカード等を用いて周囲に伝える。' },
+                    { level: 1, term: '前期', text: '見通しを持って落ち着いて学習活動に取り組む姿勢を育む。' },
+                    { level: 2, term: 'all', text: '姿勢保持や身体の可動域の維持・改善に向けたストレッチや運動を行う。' },
+                    { level: 2, term: '後期', text: '感情が高ぶった際に、気持ちを落ち着かせるセルフコントロールを試みる。' },
+                    { level: 3, term: 'all', text: '自分の強みや課題を理解し、必要な支援を自分から求める（ヘルプサイン）。' }
+                ],
+                remarks: [
+                    { level: 1, term: '前期', text: '体調が悪い時や疲れを感じた際に、「やすみたい」のイラストカードを自発的に教員へ提示して伝えることができました。' },
+                    { level: 1, term: '後期', text: 'スケジュール表（視覚的支援）を確認することで、次の活動を把握し、見通しをもって行動できるようになりました。' },
+                    { level: 2, term: '前期', text: '姿勢保持訓練において、足の裏を床につけた正しい着座姿勢を10分以上意識して継続できるようになりました。' },
+                    { level: 2, term: '後期', text: '自分の意に沿わないことがあった場面でも、深呼吸をしてカームダウンエリアに移動し、心を整える工夫が見られます。' },
+                    { level: 3, term: 'all', text: '課題で困った時に「手伝ってください」と自分から教員や周囲に支援を求める言葉掛けがスムーズにできるようになりました。' }
+                ]
+            },
+            tokkatsu: {
+                goals: [
+                    { level: 1, term: 'all', text: '学級や学年の集団活動に安心して参加し、友達と一緒に過ごす。' },
+                    { level: 1, term: '前期', text: '係活動の自分の役割を自覚し、教員と一緒に取り組む。' },
+                    { level: 2, term: 'all', text: '学校行事（運動会・修学旅行・学習発表会等）の目標に向かって努力する。' },
+                    { level: 2, term: '後期', text: '学級会で意見を出し合い、みんなで決定したことに協力して取り組む。' },
+                    { level: 3, term: 'all', text: '下級生の手本となるような行動をとったり、リーダーシップを発揮する。' }
+                ],
+                remarks: [
+                    { level: 1, term: '前期', text: '日直の係活動では、「号令をかける」「黒板を消す」などの自分の仕事を忘れずに教員と一緒にこなすことができました。' },
+                    { level: 1, term: '後期', text: '学級の集いに参加し、友達と手を繋いで歌を歌ったりゲームをしたりして、笑顔いっぱいに時間を過ごしました。' },
+                    { level: 2, term: '前期', text: '運動会のダンス演技では、練習の成果を発揮して隊形移動を正しく行い、最後まで一生懸命に踊りきることができました。' },
+                    { level: 2, term: '後期', text: '学習発表会の劇では、自分のセリフと立ち位置をしっかり覚えて演じ、観客から大きな拍手をもらって満足そうでした。' },
+                    { level: 3, term: 'all', text: '児童生徒会活動や集会において、下級生に優しく声を掛けたり準備物を運んだりと、頼もしいお兄さん・お姉さんとして活躍しました。' }
+                ]
+            }
+        };
+
+        // Initialize on DOM Ready
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSubjectTabs();
+            renderSentenceBank();
+            updateCharCount();
+        });
+
+        // Render Subject Navigation Tabs
+        function renderSubjectTabs() {
+            const container = document.getElementById('subject-tabs-container');
+            container.innerHTML = '';
+
+            subjects.forEach(sub => {
+                const isActive = sub.id === currentSubject;
+                const button = document.createElement('button');
+                button.onclick = () => selectSubject(sub.id);
+                button.className = `touch-btn p-3 rounded-lg flex flex-col sm:flex-row items-center justify-center gap-2 text-sm transition font-bold border ${
+                    isActive 
+                    ? `${sub.color} text-white shadow-md border-transparent` 
+                    : 'bg-white text-gray-700 hover:bg-gray-50 border-gray-200'
+                }`;
+
+                button.innerHTML = `
+                    <i class="fa-solid ${sub.icon} ${isActive ? 'text-white' : 'text-gray-500'} text-base"></i>
+                    <span>${sub.name}</span>
+                `;
+                container.appendChild(button);
+            });
+        }
+
+        // Select Subject
+        function selectSubject(subId) {
+            currentSubject = subId;
+            renderSubjectTabs();
+            renderSentenceBank();
+
+            const subObj = subjects.find(s => s.id === subId);
+            const badge = document.getElementById('current-subject-badge');
+            badge.className = `px-3 py-1 ${subObj.color} text-white rounded-full font-bold text-sm flex items-center gap-1.5`;
+            badge.innerHTML = `<i class="fa-solid ${subObj.icon}"></i> ${subObj.name}`;
+        }
+
+        // Change Term (前期 / 後期)
+        function setTerm(term) {
+            currentTerm = term;
+            document.getElementById('term-1').className = `touch-btn px-4 py-1.5 rounded-md text-sm font-bold transition ${term === '前期' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-200'}`;
+            document.getElementById('term-2').className = `touch-btn px-4 py-1.5 rounded-md text-sm font-bold transition ${term === '後期' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-200'}`;
+            
+            document.getElementById('current-term-badge').textContent = term;
+            renderSentenceBank();
+        }
+
+        // Update Placeholder Name Target (〇〇さん, 〇〇くん, etc.)
+        function updatePlaceholderName() {
+            const select = document.getElementById('name-placeholder');
+            const oldPlaceholder = namePlaceholder;
+            namePlaceholder = select.value;
+
+            // Update in current editors if present
+            const goalEditor = document.getElementById('editor-goal');
+            const remarkEditor = document.getElementById('editor-remark');
+
+            goalEditor.value = goalEditor.value.replaceAll(oldPlaceholder, namePlaceholder);
+            remarkEditor.value = remarkEditor.value.replaceAll(oldPlaceholder, namePlaceholder);
+
+            renderSentenceBank();
+        }
+
+        // Render Sentence Suggestions List based on Subject, Term, Filter and Custom LocalStorage
+        function renderSentenceBank() {
+            const levelFilter = document.getElementById('level-filter').value;
+            const goalsContainer = document.getElementById('goals-list');
+            const remarksContainer = document.getElementById('remarks-list');
+
+            goalsContainer.innerHTML = '';
+            remarksContainer.innerHTML = '';
+
+            const data = sentenceDatabase[currentSubject] || { goals: [], remarks: [] };
+            
+            // Fetch Custom Sentences from LocalStorage if available
+            const customData = JSON.parse(localStorage.getItem('custom_sentences_' + currentSubject) || '{"goals":[], "remarks":[]}');
+
+            const allGoals = [...data.goals, ...customData.goals];
+            const allRemarks = [...data.remarks, ...customData.remarks];
+
+            // Filter Goals
+            const filteredGoals = allGoals.filter(item => {
+                const termMatch = item.term === 'all' || item.term === currentTerm;
+                const levelMatch = levelFilter === 'all' || item.level.toString() === levelFilter;
+                return termMatch && levelMatch;
+            });
+
+            // Filter Remarks
+            const filteredRemarks = allRemarks.filter(item => {
+                const termMatch = item.term === 'all' || item.term === currentTerm;
+                const levelMatch = levelFilter === 'all' || item.level.toString() === levelFilter;
+                return termMatch && levelMatch;
+            });
+
+            // Render Goals Items
+            if (filteredGoals.length === 0) {
+                goalsContainer.innerHTML = '<p class="text-xs text-gray-400 italic py-2">条件に合う指導目標文例がありません。</p>';
+            } else {
+                filteredGoals.forEach(item => {
+                    const text = item.text.replaceAll('〇〇さん', namePlaceholder);
+                    const div = document.createElement('div');
+                    div.className = 'p-2.5 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg text-xs text-gray-800 cursor-pointer transition flex items-start justify-between group touch-btn';
+                    div.onclick = () => setGoalText(text);
+                    div.innerHTML = `
+                        <div class="flex-grow pr-2">
+                            <span class="inline-block px-1.5 py-0.5 bg-red-200 text-red-800 font-bold rounded text-[10px] mr-1.5">段階${item.level || '共'}</span>
+                            <span>${text}</span>
+                        </div>
+                        <i class="fa-solid fa-circle-plus text-red-400 group-hover:text-red-600 text-sm mt-0.5"></i>
+                    `;
+                    goalsContainer.appendChild(div);
+                });
+            }
+
+            // Render Remarks Items
+            if (filteredRemarks.length === 0) {
+                remarksContainer.innerHTML = '<p class="text-xs text-gray-400 italic py-2">条件に合う所見文例がありません。</p>';
+            } else {
+                filteredRemarks.forEach(item => {
+                    const text = item.text.replaceAll('〇〇さん', namePlaceholder);
+                    const div = document.createElement('div');
+                    div.className = 'p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-xs text-gray-800 cursor-pointer transition flex items-start justify-between group touch-btn';
+                    div.onclick = () => appendRemarkText(text);
+                    div.innerHTML = `
+                        <div class="flex-grow pr-2">
+                            <span class="inline-block px-1.5 py-0.5 bg-emerald-200 text-emerald-800 font-bold rounded text-[10px] mr-1.5">段階${item.level || '共'}</span>
+                            <span>${text}</span>
+                        </div>
+                        <i class="fa-solid fa-plus text-emerald-500 group-hover:text-emerald-700 text-sm mt-0.5"></i>
+                    `;
+                    remarksContainer.appendChild(div);
+                });
+            }
+        }
+
+        // Insert or Replace Goal Text
+        function setGoalText(text) {
+            const editor = document.getElementById('editor-goal');
+            editor.value = text;
+            updateCharCount();
+            showToast('指導目標をセットしました');
+        }
+
+        // Append Remark Text to Editor
+        function appendRemarkText(text) {
+            const editor = document.getElementById('editor-remark');
+            if (editor.value.trim() === '') {
+                editor.value = text;
+            } else {
+                editor.value += '\n' + text;
+            }
+            updateCharCount();
+            showToast('所見に文例を追加しました');
+        }
+
+        // Update Char Count
+        function updateCharCount() {
+            const goalVal = document.getElementById('editor-goal').value;
+            const remarkVal = document.getElementById('editor-remark').value;
+
+            document.getElementById('goal-char-count').textContent = `${goalVal.length}文字`;
+            document.getElementById('remark-char-count').textContent = `${remarkVal.length}文字`;
+        }
+
+        // Clear Workspace Editor
+        function clearWorkspace() {
+            document.getElementById('editor-goal').value = '';
+            document.getElementById('editor-remark').value = '';
+            updateCharCount();
+            showToast('ワークスペースをクリアしました', 'fa-trash-can');
+        }
+
+        // Copy Single Element Text using Fallback Mechanism
+        function copyText(elementId, title) {
+            const textarea = document.getElementById(elementId);
+            const text = textarea.value.trim();
+
+            if (!text) {
+                showToast(`${title}が空欄です`, 'fa-triangle-exclamation');
+                return;
+            }
+
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${title}をコピーしました！`);
+            } catch (err) {
+                showToast('コピーに失敗しました', 'fa-triangle-exclamation');
+            }
+        }
+
+        // Copy Both Goal and Remark Together
+        function copyBoth() {
+            const goal = document.getElementById('editor-goal').value.trim();
+            const remark = document.getElementById('editor-remark').value.trim();
+            const subObj = subjects.find(s => s.id === currentSubject);
+
+            if (!goal && !remark) {
+                showToast('目標または所見を入力してください', 'fa-triangle-exclamation');
+                return;
+            }
+
+            let combinedText = `【${subObj.name}（${currentTerm}）】\n`;
+            if (goal) combinedText += `■ 指導目標:\n${goal}\n\n`;
+            if (remark) combinedText += `■ 学習の様子・所見:\n${remark}`;
+
+            // Temporary hidden textarea for clipboard execution
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = combinedText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast('【目標】と【所見】をまとめてコピーしました！');
+            } catch (err) {
+                showToast('コピーに失敗しました', 'fa-triangle-exclamation');
+            } finally {
+                document.body.removeChild(tempTextarea);
+            }
+        }
+
+        // Accessibility Font Size Toggle
+        function toggleFontSize() {
+            isLargeFont = !isLargeFont;
+            const btn = document.getElementById('btn-font-toggle');
+            
+            if (isLargeFont) {
+                document.documentElement.style.fontSize = '18px';
+                btn.innerHTML = `<i class="fa-solid fa-text-height"></i> <span>文字サイズ: 大</span>`;
+                btn.classList.add('bg-indigo-600');
+            } else {
+                document.documentElement.style.fontSize = '16px';
+                btn.innerHTML = `<i class="fa-solid fa-text-height"></i> <span>文字サイズ: 標準</span>`;
+                btn.classList.remove('bg-indigo-600');
+            }
+        }
+
+        // Modal Open / Close for Custom Sentences
+        function openCustomModal() {
+            const subObj = subjects.find(s => s.id === currentSubject);
+            document.getElementById('modal-subject-name').textContent = subObj.name;
+            document.getElementById('custom-modal').classList.remove('hidden');
+            document.getElementById('custom-modal').classList.add('flex');
+        }
+
+        function closeCustomModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+            document.getElementById('custom-modal').classList.remove('flex');
+            document.getElementById('modal-text').value = '';
+        }
+
+        // Save Custom Sentence to LocalStorage
+        function saveCustomSentence() {
+            const type = document.getElementById('modal-type').value; // 'goal' or 'remark'
+            const term = document.getElementById('modal-term').value;
+            const text = document.getElementById('modal-text').value.trim();
+
+            if (!text) {
+                showToast('文章を入力してください', 'fa-triangle-exclamation');
+                return;
+            }
+
+            const storageKey = 'custom_sentences_' + currentSubject;
+            const currentData = JSON.parse(localStorage.getItem(storageKey) || '{"goals":[], "remarks":[]}');
+
+            const newEntry = {
+                level: '自',
+                term: term,
+                text: text
+            };
+
+            if (type === 'goal') {
+                currentData.goals.push(newEntry);
+            } else {
+                currentData.remarks.push(newEntry);
+            }
+
+            localStorage.setItem(storageKey, JSON.stringify(currentData));
+            closeCustomModal();
+            renderSentenceBank();
+            showToast('マイ文例を保存しました！');
+        }
+
+        // Toast Notification System
+        function showToast(message, iconClass = 'fa-circle-check') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = message;
+            toastIcon.className = `fa-solid ${iconClass} ${iconClass.includes('exclamation') ? 'text-amber-400' : 'text-emerald-400'} text-xl`;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
